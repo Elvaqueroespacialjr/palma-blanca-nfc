@@ -31,11 +31,12 @@ window.ANTRO_DATA = {
   /* ---------- Casilla dorada: REGALO ----------
      Un shot de Palma Blanca de regalo que se reclama con el mesero.
      La pantalla muestra la fecha, la hora y un folio para el mesero.
-     probabilidad: 0.01 = sale 1 de cada 100 giros (en promedio).
+     La probabilidad la decide el SERVIDOR (1 de cada 100 giros), para que nadie
+     pueda sacar tickets sin girar. Para cambiarla, pon la variable REGALO_PROB
+     en Netlify (por ejemplo 0.02 = 1 de cada 50).
      grados: qué tan delgada se ve en la ruleta (solo visual).        */
   ronda: {
     id: "regalo",
-    probabilidad: 0.01,
     grados: 4,
     titulo: "¡Ganaste un shot de Palma Blanca!",
     texto: "Es un regalo. Reclámalo con tu mesero: enséñale esta pantalla.",

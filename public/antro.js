@@ -420,16 +420,28 @@ function enfriando() {
   const min = Number(AD.minutosEntreShots ?? CONFIG.minutosEntreShots ?? 15);
   return !S.sobrio && S.ultimoShot && (Date.now() - S.ultimoShot) < min * 60000;
 }
+/* Casilla dorada en la versión que toca: recién tomó un shot o «Hoy no tomo» → sin alcohol. */
+function casillaRegalo(sl) {
+  const esp = sl.find(s => s.c.especial); if (!esp || esp.c._bloq) return null;
+  if (enfriando() && esp.c.alcohol) return AD.ronda.sinAlcohol ? { ...esp, c: Object.assign({}, esp.c, AD.ronda.sinAlcohol, { alcohol: false }) } : null;
+  return esp;
+}
+/* El regalo lo sortea el SERVIDOR (1 de cada 100); si gana, regresa el ticket ya creado.
+   Sin conexión no hay regalo: la ruleta sigue funcionando con las casillas normales. */
+async function sorteoRegalo(esp) {
+  if (!esp) return null;
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const t = setTimeout(() => ctl && ctl.abort(), 2500);
+  try {
+    const r = await fetch(BASE + "/api/regalo?accion=girar", { method: "POST", headers: { "content-type": "application/json" }, signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ dispositivo: S.device, tipo: esp.c.alcohol ? "shot" : "sinalcohol" }) });
+    const d = await r.json();
+    return d && d.gano && d.folio ? d : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
 function elegir(sl) {
   const frio = enfriando();
   const vale = s => !s.c._bloq && !(frio && s.c.alcohol);
-  const esp = sl.find(s => s.c.especial);
-  const p = Math.max(0, Math.min(1, Number(AD.ronda && AD.ronda.probabilidad) || 0));
-  if (esp && !esp.c._bloq && Math.random() < p) {
-    // Recién tomó un shot: la casilla dorada se respeta (1 de cada 100) pero en su versión sin alcohol.
-    if (!(frio && esp.c.alcohol)) return esp;
-    if (AD.ronda.sinAlcohol) return { ...esp, c: Object.assign({}, esp.c, AD.ronda.sinAlcohol, { alcohol: false }) };
-  }
   let pool = sl.filter(s => !s.c.especial && vale(s));
   if (!pool.length) pool = sl.filter(s => !s.c.especial);
   const peso = s => s.c.peso == null ? 1 : Math.max(0, Number(s.c.peso) || 0);
@@ -478,12 +490,17 @@ VIEWS.ruleta = () => {
   $("#girar").onclick = girar; $("#rsvg2").onclick = girar;
   app.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const r = (S.regalos || []).find(x => x.id === b.dataset.rg); if (r) verRegalo(r, false); });
 };
-function girar() {
+async function girar() {
   if (girando) return; girando = true; actx();
-  const sl = SL || rebanadas(), s = elegir(sl);
+  const sl = SL || rebanadas(), b0 = $("#girar");
+  if (b0) { b0.disabled = true; b0.textContent = "Girando…"; }
+  const esp = casillaRegalo(sl), gano = await sorteoRegalo(esp);
+  if (!$("#girar")) { girando = false; return; }          // salió de la pantalla mientras esperaba
+  const s = gano ? esp : elegir(sl);
+  if (gano) s.ticket = gano;
   const span = s.a1 - s.a0, theta = s.a0 + span / 2 + (Math.random() - 0.5) * span * (s.c.especial ? 0.4 : 0.7);
   const from = rot, to = from + 360 * (reduce() ? 1 : 6) + (((-theta - from) % 360) + 360) % 360;
-  const dur = reduce() ? 700 : 5600, t0 = performance.now();
+  const dur = reduce() ? 700 : 4000, t0 = performance.now();
   const g = $("#rueda2"), fl = $("#flecha"), b = $("#girar");
   if (b) { b.disabled = true; b.textContent = "Girando…"; }
   vib(25);
@@ -500,7 +517,7 @@ function girar() {
     if (b) { b.disabled = false; b.textContent = "Girar"; }
     vib(s.c.especial ? [500, 120, 500, 120, 900] : [70, 40, 160]);
     tone(660, .14, "triangle", .12); tone(990, .22, "triangle", .1, .09);
-    resultado(s.c);
+    resultado(s.c, s.ticket);
   };
   rafId = requestAnimationFrame(step);
 }
@@ -525,31 +542,20 @@ function regalosPendientes() {
   const p = (S.regalos || []).filter(r => r.verificado && !r.reclamado && Date.now() - r.ts < DAY);
   return p.map(r => `<button type="button" class="regalo-pend" data-rg="${esc(r.id)}">🎁 <span><b>${esc(r.titulo)}</b>Por reclamar · ${esc(fechaTicket(new Date(r.ts)))}, ${esc(horaTicket(new Date(r.ts)))} · Ver ticket</span></button>`).join("");
 }
-/* El servidor crea el folio con su propia fecha y hora, y lleva el registro de lo reclamado.
-   Un regalo por cel cada 12 horas. */
-async function nuevoRegalo(c) {
-  const base = { titulo: c.titulo, texto: c.texto, conAlcohol: !!c.alcohol, reclamado: false };
-  try {
-    const r = await fetch(BASE + "/api/regalo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dispositivo: S.device, tipo: c.alcohol ? "shot" : "sinalcohol" }) });
-    const d = await r.json();
-    if (d.limitado) return Object.assign(base, { id: d.folio || "", ts: d.ts || Date.now(), limitado: true, verificado: !!d.folio });
-    if (!r.ok || !d.folio) throw 0;
-    const reg = Object.assign(base, { id: d.folio, ts: d.ts, verificado: true });
-    S.regalos = (S.regalos || []).filter(x => Date.now() - x.ts < 7 * DAY).concat(reg); save();
-    log("regalo", reg.id + (reg.conAlcohol ? " shot" : " sin alcohol"));
-    return reg;
-  } catch (e) {
-    return Object.assign(base, { id: "", ts: Date.now(), verificado: false });
-  }
+/* El servidor sorteó el giro y creó el folio con su propia fecha y hora. Un regalo por cel cada 12 horas. */
+function nuevoRegalo(c, t) {
+  const reg = { titulo: c.titulo, texto: c.texto, conAlcohol: !!c.alcohol, reclamado: false, id: t.folio, ts: t.ts, verificado: true };
+  S.regalos = (S.regalos || []).filter(x => Date.now() - x.ts < 7 * DAY).concat(reg); save();
+  log("regalo", reg.id + (reg.conAlcohol ? " shot" : " sin alcohol"));
+  return reg;
 }
 async function estadoRegalo(folio) { try { const r = await fetch(BASE + "/api/regalo?folio=" + encodeURIComponent(folio), { cache: "no-store" }); return await r.json(); } catch (e) { return null; } }
 function verRegalo(r, nuevo) {
   const d = new Date(r.ts);
   const ov = document.createElement("div"); ov.className = "ov ov-oro"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-  const sinRegistro = !r.verificado;
   ov.innerHTML = `<div class="eti">${nuevo ? "Casilla dorada · ¡Regalo!" : "Tu regalo"}</div>
-    <div class="big">${esc(r.limitado ? "Ya tienes tu regalo de esta noche" : r.titulo)}</div>
-    <div class="ins">${esc(r.limitado ? "Es un regalo por persona cada noche. Si aún no lo reclamas, enséñale este ticket a tu mesero." : sinRegistro ? "No pudimos registrar tu regalo. Para reclamarlo, abre la app completa en palma-blanca-nfc.netlify.app y vuelve a intentarlo." : r.texto)}</div>
+    <div class="big">${esc(r.titulo)}</div>
+    <div class="ins">${esc(r.texto)}</div>
     ${r.id ? `<div class="regalo-ticket">
       <div class="rt-fila"><div><small>Fecha</small><b>${esc(fechaTicket(d))}</b></div><div><small>Hora</small><b>${esc(horaTicket(d, true))}</b></div></div>
       <div class="rt-folio"><small>Folio</small><b>${esc(r.id)}</b></div>
@@ -557,7 +563,7 @@ function verRegalo(r, nuevo) {
       <div class="rt-ahora">Hora actual en este cel: <span id="rgAhora">${esc(horaTicket(new Date(), true))}</span></div>
     </div>` : ""}
     <div class="acc2">
-      ${r.id && !r.reclamado ? `<button class="btn" data-g="ok" style="background:#0f1d3a;color:#f3dc9e">Ya me lo dieron</button>` : ""}
+      ${r.id && !r.reclamado ? `<button class="btn" data-g="ok" style="background:#0f1d3a;color:#f3dc9e">Entregar (solo staff)</button>` : ""}
       <div class="row2"><button class="btn" data-g="x" style="background:transparent;color:#0f1d3a;border:2px solid #0f1d3a">Cerrar</button><button class="btn" data-g="otra" style="background:transparent;color:#0f1d3a;border:2px solid #0f1d3a">Girar otra vez</button></div>
     </div>`;
   tm.appendChild(ov); lock(true);
@@ -573,9 +579,14 @@ function verRegalo(r, nuevo) {
   ov.addEventListener("click", async e => {
     const b = e.target.closest("[data-g]"); if (!b) return; const g = b.dataset.g;
     if (g === "ok") {
-      const si = await avisar("¿El mesero ya te dio tu regalo? Al confirmar, el folio queda como reclamado.", "Sí, ya me lo dio", "Todavía no");
-      if (!si) return;
-      try { await fetch(BASE + "/api/regalo?folio=" + encodeURIComponent(r.id) + "&accion=reclamar", { method: "POST" }); } catch (err) {}
+      const pin = await avisar("Staff: escribe tu PIN para marcar este regalo como entregado.", "Entregar", "Cancelar",
+        `<input type="password" inputmode="text" autocomplete="off" maxlength="40" placeholder="PIN del staff" aria-label="PIN del staff">`);
+      if (!pin) return;
+      let res = null;
+      try { res = await fetch(BASE + "/api/regalo?folio=" + encodeURIComponent(r.id) + "&accion=reclamar", { method: "POST", headers: { "x-staff-pin": pin } }); } catch (err) {}
+      if (!res) { toast("Sin conexión: no se pudo marcar. Intenta otra vez."); return; }
+      if (res.status === 403) { toast("PIN incorrecto."); return; }
+      if (!res.ok) { toast("No se pudo marcar. Intenta otra vez."); return; }
       const guard = (S.regalos || []).find(x => x.id === r.id); if (guard) { guard.reclamado = true; guard.reclamadoTs = Date.now(); }
       r.reclamado = true; save(); log("regalo_reclamado", r.id);
       cerrar(); toast(r.conAlcohol ? "¡Salud! Disfrútalo con responsabilidad." : "¡Salud! Disfrútalo.");
@@ -586,20 +597,19 @@ function verRegalo(r, nuevo) {
   });
 }
 
-/* Cada casilla de la ruleta suma puntos solo la primera vez. Las gomitas se ganan con retos
-   (cartas, mesa vs mesa y botella), no con giros. */
+/* Cada casilla de la ruleta suma puntos solo la primera vez. */
 function cobrarRuleta(id, pts, motivo) {
   S.ruletaHechos = S.ruletaHechos || [];
   if (S.ruletaHechos.includes(id)) { toast("Esa casilla ya te había salido: no suma puntos."); return; }
   S.ruletaHechos.push(id); sumar(pts, motivo);
 }
-function resultado(c) {
+function resultado(c, ticket) {
   const esp = !!c.especial, esFoto = c.tipo === "foto", pts = Number(c.puntos) || 10;
   if (c.alcohol) { S.ultimoShot = Date.now(); save(); }
   log("ruleta", c.id);
   if (esp) {
     celebrar();
-    nuevoRegalo(c).then(r => { if (r.verificado && !r.limitado) sumar(pts, "Regalo de la ruleta"); verRegalo(r, true); });
+    const r = nuevoRegalo(c, ticket); sumar(pts, "Regalo de la ruleta"); verRegalo(r, true);
     return;
   }
   const txt = emph(esc(c.texto || "")).replace("{R}", "<b>" + rival() + "</b>");

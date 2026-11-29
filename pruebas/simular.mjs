@@ -289,7 +289,7 @@ async function sesion(browser, s, estadoPrevio, ctxDatos) {
       R.embudo.antro_ruleta = okRuleta;
       const AD = await page.evaluate(() => window.ANTRO_DATA).catch(() => null);
       const titulos = {};
-      if (AD) { for (const c of AD.casillas) { titulos[c.titulo] = c.id; if (c.sinAlcohol?.titulo) titulos[c.sinAlcohol.titulo] = c.id; } titulos[AD.ronda.titulo] = "regalo"; if (AD.ronda.sinAlcohol?.titulo) titulos[AD.ronda.sinAlcohol.titulo] = "regalo"; }
+      if (AD) { for (const c of AD.casillas) { titulos[c.titulo] = c.id; if (c.sinAlcohol?.titulo) titulos[c.sinAlcohol.titulo] = c.id; } if (AD.ronda) titulos[AD.ronda.titulo] = "regalo"; if (AD.ronda?.sinAlcohol?.titulo) titulos[AD.ronda.sinAlcohol.titulo] = "regalo"; }
       const muchas = prob(r, 0.1); if (muchas) R.rarezas.push("giró muchas veces seguidas");
       const giros = okRuleta ? (muchas ? entre(r, 12, 25) : entre(r, 1, 6)) : 0;
       for (let i = 0; i < giros; i++) {
@@ -470,7 +470,7 @@ async function sesion(browser, s, estadoPrevio, ctxDatos) {
       for (let i = 0; i < cosas && Date.now() < limite; i++) {
         await espera(300, 1500);
         const dest = uno(r, ["drinks", "peda", "antro", "quien", "privacidad"]);
-        if (dest === "privacidad") { await hacer("abrir aviso de privacidad", async () => { await tocar("#v-home [data-privacidad]"); await visible(".pb-priv-ov"); await tocar(".pb-priv-ov .pb-x"); }); continue; }
+        if (dest === "privacidad") { if (R.abandono !== "inicio") await hacer("ir a inicio", aInicio); await hacer("abrir aviso de privacidad", async () => { await tocar("#v-home [data-privacidad]"); await visible(".pb-priv-ov"); await tocar(".pb-priv-ov .pb-x"); }); continue; }
         if (R.abandono !== "inicio") await hacer("ir a inicio", aInicio);
         await hacer("entrar a " + dest, () => irA(dest));
         await espera(300, 1500);
