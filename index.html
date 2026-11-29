@@ -590,10 +590,6 @@ body.dk{background:#f8f2e7}
 #tm .mesa .num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:64px;line-height:.9}
 #tm .mesa.rival{border-color:var(--gold);color:var(--gold)}
 #tm .vs .x{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;color:var(--muted)}
-#tm .premio{border:2px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
-#tm .barra{height:10px;border-radius:2px;background:var(--line);overflow:hidden}
-#tm .barra i{display:block;height:100%;background:var(--gold)}
-#tm .ok{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;color:var(--gold)}
 #tm .drink{display:flex;gap:14px;padding:14px 0;border-top:2px solid var(--line)}
 #tm .drink:last-child{border-bottom:2px solid var(--line)}
 #tm .drink img,#tm .drink .ph{width:76px;height:76px;border-radius:6px;object-fit:cover;flex:none}
@@ -853,7 +849,6 @@ body.dk{background:#f8f2e7}
         <button data-go="ruleta">Ruleta</button>
         <button data-go="retos">Retos</button>
         <button data-go="muro">Muro</button>
-        <button data-go="premios">Premios</button>
         <button data-go="inicio">Menú</button>
       </div></nav>
       <div class="toast" id="tm-toast" role="status"></div>
@@ -1477,7 +1472,6 @@ const CONFIG = {
   evento: 'Palma Blanca · Modo Antro',
   fechaCorta: '',
   mesas: 40,                 // número de mesas con sticker / QR
-  retosParaGomitas: 3,
   minutosEntreShots: 15,     // tope: un shot de la ruleta cada X minutos por persona
   instagram: 'palma_blanca_tequila',
   endpoint: (window.PB_API_BASE||'')+'/api/eventos'  // datos anónimos de uso (Netlify)
@@ -1594,10 +1588,9 @@ const VIEWS={};
 
 VIEWS.inicio=()=>{
   nav('inicio');
-  const n=S.hechos.length, faltan=Math.max(0,CONFIG.retosParaGomitas-n);
   app.innerHTML=`${cabecera()}
   <h1 class="h-xl">${S.nombre?'Hola,<br>'+esc(S.nombre):'Modo<br>Antro'}</h1>
-  <p style="margin-top:12px;font-size:15px;color:var(--muted);line-height:1.5">${faltan?`Te faltan <b style="color:var(--cream)">${faltan} retos</b> para tus gomitas.`:`Ya tienes gomitas. Pásate a la Mesa de Retos.`} ${S.sobrio?'Modo sin alcohol activado.':''}</p>
+  <p style="margin-top:12px;font-size:15px;color:var(--muted);line-height:1.5">Saca retos, gira la ruleta y sube tus fotos al muro.${S.sobrio?' Modo sin alcohol activado.':''}</p>
   <button class="btn btn-gold" style="margin-top:20px" id="saca">Saca un reto</button>
   <div class="menu" style="margin-top:22px">
     <a href="#" data-go="ruleta"><span class="n">01</span><span class="t">La ruleta<span class="d">Gira y haz lo que salga. Con casilla dorada.</span></span><span class="go">→</span></a>
@@ -1606,7 +1599,6 @@ VIEWS.inicio=()=>{
     <a href="#" data-go="trivia"><span class="n">04</span><span class="t">Trivia tequilera<span class="d">8 preguntas. Sin alcohol, con puntos.</span></span><span class="go">→</span></a>
     <a href="#" data-go="barra"><span class="n">05</span><span class="t">La barra<span class="d">Los drinks de la casa.</span></span><span class="go">→</span></a>
     <a href="#" data-go="botella"><span class="n">06</span><span class="t">Gira la botella<span class="d">A quien apunte la boquilla le toca el reto.</span></span><span class="go">→</span></a>
-    <a href="#" data-go="premios"><span class="n">07</span><span class="t">Premios<span class="d">Gomitas y drinks. Los entrega el staff.</span></span><span class="go">→</span></a>
   </div>
   <label class="check" style="margin-top:20px"><input type="checkbox" id="sob" ${S.sobrio?'checked':''}><span>Hoy no tomo (retos sin alcohol)</span></label>
   ${pie()}`;
@@ -1633,7 +1625,7 @@ VIEWS.retos=()=>{
   if(!actual||!pool().some(r=>r.id===actual.id)) nuevoReto();
   const r=actual, txt=emph(esc(r.x)).replace('{R}','<b>'+rivalActual+'</b>');
   const num=String(RETOS.indexOf(r)+1).padStart(2,'0');
-  const premio=r.cat==='retos'?`Si lo logras, el staff te da un drink${S.sobrio?' sin alcohol':''}.`:'¿No lo haces? Pásale el reto a alguien de tu mesa.';
+  const premio='¿No lo haces? Pásale el reto a alguien de tu mesa.';
   app.innerHTML=`${cabecera()}
   ${segCtl()}
   <div class="chips" id="chips">
@@ -1647,17 +1639,15 @@ VIEWS.retos=()=>{
   </div></div>
   <div class="row2">
     <button class="btn btn-line" id="otro">Paso</button>
-    <button class="btn btn-gold" id="hecho">${r.cat==='retos'?'Ir a canjear':'¡Hecho!'}</button>
+    <button class="btn btn-gold" id="hecho">¡Hecho!</button>
   </div>
   <p class="small" style="text-align:center;margin-top:14px">${S.hechos.length} retos hechos esta noche</p>`;
   bindSeg();
   $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filtro=b.dataset.c;nuevoReto();go('retos')};
   $('#otro').onclick=()=>{nuevoReto();go('retos')};
   $('#hecho').onclick=()=>{
-    if(r.cat==='retos'){go('premios');return}
     if(!S.hechos.includes(r.id)){S.hechos.push(r.id);sumar(r.p,r.t)}else{toast('Ese ya lo habías hecho. Va otro.')}
     log('reto',r.id+(r.cat==='entre'||/\{R\}/.test(r.x)?' vs mesa '+rivalActual:''));
-    if(S.hechos.length===CONFIG.retosParaGomitas) setTimeout(()=>toast('¡Ganaste gomitas! Pásate a la Mesa de Retos.'),1500);
     nuevoReto(); go('retos');
   };
 };
@@ -1692,7 +1682,6 @@ VIEWS.mesas=()=>{
   $('#listo').onclick=()=>{
     if(!S.hechos.includes(vsReto.id)){S.hechos.push(vsReto.id);sumar(vsReto.p,'Mesa '+vsRival)}else{toast('Ese reto ya lo habías hecho: no suma puntos.')}
     log('mesa_vs_mesa',vsReto.id+' vs mesa '+vsRival);
-    if(S.hechos.length===CONFIG.retosParaGomitas) setTimeout(()=>toast('¡Ganaste gomitas! Pásate a la Mesa de Retos.'),1500);
     vsReto=null; go('mesas');
   };
 };
@@ -1729,62 +1718,6 @@ VIEWS.barra=()=>{
   ${pie()}`;
 };
 
-VIEWS.premios=()=>{
-  nav('premios');
-  const n=S.hechos.length, meta=CONFIG.retosParaGomitas, pg=S.premios.gomitas, pd=S.premios.drink;
-  app.innerHTML=`${cabecera()}
-  <h1 class="h-lg">Premios</h1>
-  <p style="margin:12px 0 18px;font-size:15px;color:var(--muted);line-height:1.5">Los entrega el staff en la Mesa de Retos. Uno de cada uno por persona.</p>
-  <div class="stack">
-    <div class="premio">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h-md">Gomitas</span><span class="cond" style="font-weight:700;color:var(--muted)">${Math.min(n,meta)} / ${meta} retos</span></div>
-      <div class="barra"><i style="width:${Math.min(100,n/meta*100)}%"></i></div>
-      ${pg?`<div class="ok">Canjeado · ${esc(pg)}</div>`:n>=meta?`<button class="btn btn-gold" data-p="gomitas">Canjear gomitas</button>`:`<p class="small">Haz ${meta-n} retos más y vienes por ellas.</p>`}
-    </div>
-    <div class="premio">
-      <div class="h-md">Un drink${S.sobrio?' sin alcohol':''}</div>
-      <p class="small">Gana uno de los retos de la Mesa de Retos: torre de vasos, puntería, trivia exprés o cata a ciegas.</p>
-      ${pd?`<div class="ok">Canjeado · ${esc(pd)}</div>`:`<button class="btn btn-cream" data-p="drink">Gané en la Mesa de Retos</button>`}
-    </div>
-  </div>
-  ${pie()}`;
-  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>canje(b.dataset.p));
-};
-
-function canje(tipo){
-  const m=$('#tm-modal'); m.hidden=false;
-  const hora=new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
-  m.innerHTML=`<div class="tm-wrap" style="padding-bottom:40px">
-    <div class="top"><img src="${ASSET.logo}" alt="Palma Blanca"><button class="btn btn-line" style="width:auto;min-height:40px;padding:0 14px;font-size:18px" id="cerrar">Cerrar</button></div>
-    <div class="cond gold" style="font-weight:700;font-size:18px">Enséñale esto al staff</div>
-    <h1 class="h-xl" style="margin-top:8px">${tipo==='gomitas'?'Gomitas':'Un drink'}</h1>
-    <div style="margin-top:18px;border:3px solid var(--cream);border-radius:10px;padding:16px">
-      <div class="h-md">${esc(S.nombre||'Premio Modo Antro')}</div>
-      <p class="small" style="margin-top:6px">${S.hechos.length} retos · ${S.puntos} pts · ${hora}</p>
-    </div>
-    <label for="pin">PIN del staff</label>
-    <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
-    <button class="btn btn-gold" style="margin-top:14px" id="val">Entregar premio</button>
-    <p class="small" id="err" style="margin-top:10px;color:var(--orange)"></p>
-  </div>`;
-  $('#cerrar').onclick=()=>{m.hidden=true;m.innerHTML=''};
-  $('#val').onclick=async()=>{
-    const pin=$('#pin').value, b=$('#val'), err=$('#err');
-    if(!pin){err.textContent='Escribe el PIN.';return}
-    b.disabled=true; err.textContent='Revisando…';
-    // El PIN se revisa en el servidor; cada cel solo puede canjear cada premio una vez.
-    try{
-      const r=await fetch((window.PB_API_BASE||'')+'/api/canje',{method:'POST',headers:{'content-type':'application/json','x-staff-pin':pin},body:JSON.stringify({tipo,dispositivo:S.device})});
-      if(r.status===403){err.textContent='PIN incorrecto.';b.disabled=false;return}
-      if(r.status===409){S.premios[tipo]=hora;save();err.textContent='Este cel ya había canjeado este premio.';b.disabled=false;return}
-      if(!r.ok)throw 0;
-    }catch(e){err.textContent=window.PB_API_BASE?'Desde este link no se puede canjear. Abre la app completa: palma-blanca-nfc.netlify.app':'No se pudo conectar. Intenta otra vez.';b.disabled=false;return}
-    S.premios[tipo]=hora; save(); log('premio',tipo); flush();
-    m.hidden=true; m.innerHTML=''; toast(tipo==='gomitas'?'Gomitas entregadas.':'Drink entregado. ¡Salud!'); go('premios');
-  };
-}
-
-
 /* ===== GIRA LA BOTELLA (agregado) ===== */
 let rotBot=0, girandoBot=false, retoBot=null;
 VIEWS.botella=()=>{
@@ -1814,7 +1747,6 @@ VIEWS.botella=()=>{
       $('#botok').onclick=()=>{
         if(!S.hechos.includes(retoBot.id)){S.hechos.push(retoBot.id);sumar(retoBot.p,'Botella')}else{toast('Ese reto ya lo habías hecho: no suma puntos.')}
         log('botella',retoBot.id);
-        if(S.hechos.length===CONFIG.retosParaGomitas) setTimeout(()=>toast('¡Ganaste gomitas! Pásate a la Mesa de Retos.'),1500);
         $('#botres').innerHTML='';
       };
     },3700);
@@ -1959,10 +1891,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!btEl.hidden)btClos
   const TEAM=["#2f5bd3","#c9a46a"];
   const MODES={toma:{t:"¡Te toca tomar!",s:"Shot de Palma Blanca para ti."},paga:{t:"¡Te toca pagar!",s:"La siguiente ronda corre por tu cuenta."},
     equipos:{t:"Equipos listos",s:"Azul contra dorado. Que empiece el duelo."},orden:{t:"Así va el orden",s:"Empieza el 1 y sigue el número."}};
-  let qMode="toma",fingers=new Map(),state="wait",timer=null,colorIdx=0;
+  let qMode="toma",fingers=new Map(),state="wait",timer=null,resetT=null,colorIdx=0;
   const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function setMsg(b,s,top){msg.innerHTML=`<b>${esc(b)}</b>${s?`<span>${esc(s)}</span>`:""}`;msg.classList.toggle("top",!!top);msg.style.opacity=1}
-  function reset(){state="wait";clearTimeout(timer);pad.style.background="";
+  function reset(){state="wait";clearTimeout(timer);clearTimeout(resetT);pad.style.background="";
     fingers.forEach(f=>f.el.remove());fingers.clear();colorIdx=0;
     setMsg("Todos pongan un dedo","Mínimo 2 personas. No lo quiten hasta que la app elija.")}
   function arm(){
@@ -1989,7 +1921,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!btEl.hidden)btClos
     buzz([80,60,80,60,300]);
   }
   function add(e){
-    if(state==="done")return;
+    // Si ya todos soltaron, un dedo nuevo empieza otra ronda de inmediato (antes se ignoraba durante ~1 s).
+    if(state==="done"){if(fingers.size)return;reset()}
     if(fingers.size>=10)return;
     const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
     const color=COLORS[colorIdx++%COLORS.length];
@@ -2001,7 +1934,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!btEl.hidden)btClos
   function move(e){const f=fingers.get(e.pointerId);if(!f)return;const r=pad.getBoundingClientRect();f.x=e.clientX-r.left;f.y=e.clientY-r.top;f.el.style.left=f.x+"px";f.el.style.top=f.y+"px"}
   function up(e){
     const f=fingers.get(e.pointerId);if(!f)return;
-    if(state==="done"){fingers.delete(e.pointerId);f.el.style.opacity=.0;setTimeout(()=>f.el.remove(),300);if(!fingers.size)setTimeout(()=>{if(!fingers.size)reset()},900);return}
+    if(state==="done"){fingers.delete(e.pointerId);f.el.style.opacity=.0;setTimeout(()=>f.el.remove(),300);if(!fingers.size){clearTimeout(resetT);resetT=setTimeout(()=>{if(!fingers.size)reset()},900)}return}
     f.el.remove();fingers.delete(e.pointerId);arm();
   }
   pad.addEventListener("pointerdown",e=>{e.preventDefault();add(e)});
