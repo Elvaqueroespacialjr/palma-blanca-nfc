@@ -70,9 +70,8 @@ document.addEventListener("click", e => {
   else if (c("#jgOtro")) window.pbLog("juego_sorteo", "");
   else if (c("#jgPlay")) window.pbLog("juego_jugar", txt("#jgH"));
   else if (c("#jgMenu [data-gi]")) window.pbLog("juego_jugar", c("[data-gi]").textContent.trim());
-  else { const lp = c("[data-lp]"), bd = c("[data-bd]");
+  else { const lp = c("[data-lp]");
     if (lp) { const m = lp.dataset.lp.match(/^startMode\('(\w+)'\)/); if (m) window.pbLog("peda_modo", m[1]); else if (/^endGame/.test(lp.dataset.lp)) window.pbLog("peda_fin", ""); else if (/^shareSummary/.test(lp.dataset.lp)) window.pbLog("peda_compartir", ""); }
-    if (bd) { const k = bd.dataset.bd; if (k === "express") window.pbLog("cita_inicio", ""); else if (k === "empezar") window.pbLog("bd_inicio", ""); else if (k === "compartir") window.pbLog("bd_compartir", ""); }
   }
 }, true);
 

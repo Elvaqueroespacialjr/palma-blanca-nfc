@@ -15,7 +15,6 @@ En vivo: https://palma-blanca-nfc.netlify.app
 |---|---|
 | Recetas, quiz, estilos y casi toda la app | `public/index.html` |
 | Cartas de La Peda | `public/lapeda-data.js` |
-| Cartas de Cita a Ciegas / Cupido | `public/blinddate-data.js` |
 | Juegos de «¿A ver qué te toca?» | `public/juegos-data.js` |
 | Casillas de la ruleta del Modo Antro | `public/antro-data.js` |
 | Aviso de privacidad, términos y bases de la rifa | `public/privacidad-data.js` |
