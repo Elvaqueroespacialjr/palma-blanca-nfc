@@ -540,8 +540,8 @@ async function girar() {
   if (!cand.length) cand = SET.map((o, i) => i);
   const idx = cand[Math.floor(Math.random() * cand.length)], o = SET[idx];
   const theta = idx * each + each / 2 + (Math.random() - 0.5) * each * 0.7;
-  const from = rot, to = from + 360 * (reduce() ? 1 : 6) + (((-theta - from) % 360) + 360) % 360;
-  const dur = reduce() ? 700 : 4000, t0 = performance.now();
+  const from = rot, to = from + 360 * (reduce() ? 1 : 5) + (((-theta - from) % 360) + 360) % 360;
+  const dur = reduce() ? 700 : 3000, t0 = performance.now();
   const g = $("#rueda2"), fl = $("#flecha");
   vib(25);
   let last = -1, lastTick = 0;
