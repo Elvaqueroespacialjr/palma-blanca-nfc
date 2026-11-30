@@ -78,3 +78,35 @@
 #tm .regalo-pend span{font:500 13px Montserrat,sans-serif;line-height:1.35}
 #tm .regalo-pend b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;text-transform:uppercase}
 #tm .rt-estado{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;text-transform:uppercase}
+
+/* ---------- Ruleta (data/ruleta.js) ---------- */
+#tm .rl-nota{text-align:center;margin-top:12px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
+#tm #rlRueda{cursor:pointer}
+#tm #rlRueda svg{display:block;width:100%;height:auto;touch-action:manipulation;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+#tm #rlRueda.barajeo{animation:barajeo .53s ease-in-out}
+@keyframes barajeo{0%{transform:scale(1)}30%{transform:scale(.94) rotate(-4deg)}60%{transform:scale(1.03) rotate(3deg)}100%{transform:scale(1)}}
+#tm .regalo-pend span{text-transform:uppercase;letter-spacing:.04em}
+/* Pantalla de resultado: igual para todos los retos */
+#tm .ov.rl-res{background:#0f1d3a;color:#efe8d8;align-items:center;text-align:center}
+#tm .rl-res-logo{flex:none;width:150px;height:44px;background:#efe8d8;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+#tm .rl-res-cat{margin-top:18px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.2em;color:#D4AF6A;border:1.5px solid #D4AF6A;border-radius:999px;padding:4px 14px 3px}
+#tm .rl-res-centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;max-width:420px;padding:20px 0}
+#tm .rl-res-txt{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(44px,13vw,64px);line-height:.98;text-transform:uppercase;overflow-wrap:anywhere}
+#tm .rl-res-acc{flex:none;display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px}
+#tm .rl-res-acc .btn{width:100%;min-height:58px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+#tm .rl-b-hecho{background:#D4AF6A;color:#0f1d3a;border:0}
+#tm .rl-b-linea{background:transparent;color:#efe8d8;border:2px solid rgba(239,232,216,.55)}
+/* SHOT GRATIS: dorado */
+#tm .ov.rl-oro{background:radial-gradient(120% 85% at 50% 18%,#fff6d6 0,#ecd08f 32%,#D4AF6A 62%,#8f6d3a 100%);color:#0f1d3a}
+#tm .rl-oro .rl-res-logo{background:#0f1d3a}
+#tm .rl-oro .rl-res-cat{color:#0f1d3a;border-color:#0f1d3a}
+#tm .rl-oro .rl-res-txt{font-size:clamp(54px,17vw,80px);animation:festejo 1.2s ease-in-out 3}
+@keyframes festejo{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#tm .rl-oro .regalo-ticket{width:100%;margin-top:0;text-align:left}
+#tm .rl-oro .rt-ahora{font-size:12px;letter-spacing:.06em}
+#tm .rl-oro .rl-b-hecho{background:#0f1d3a;color:#f3dc9e}
+#tm .rl-oro .rl-b-linea{color:#0f1d3a;border-color:#0f1d3a}
+@media (prefers-reduced-motion:reduce){#tm #rlRueda.barajeo,#tm .rl-oro .rl-res-txt{animation:none}}
+/* La pantalla de resultado tapa la barra de arriba: pantalla limpia con su propio logo */
+#tm .ov.rl-res{z-index:99}
+#tm .conf2,#tm .oro-flash{z-index:100}

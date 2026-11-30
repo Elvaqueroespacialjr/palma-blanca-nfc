@@ -16,7 +16,7 @@ En vivo: https://palma-blanca-nfc.netlify.app
 | Recetas, quiz, estilos y casi toda la app | `public/index.html` |
 | Cartas de La Peda | `public/lapeda-data.js` |
 | Juegos de «¿A ver qué te toca?» | `public/juegos-data.js` |
-| Casillas de la ruleta del Modo Antro | `public/antro-data.js` |
+| Opciones de la ruleta del Modo Antro | `public/data/ruleta.js` |
 | Aviso de privacidad, términos y bases de la rifa | `public/privacidad-data.js` |
 | Fotos y logos | `public/img/` (el nombre lleva una huella; si cambias una foto, cámbiale el nombre) |
 | Funciones del servidor (muro, premios, estadísticas) | `netlify/functions/` |

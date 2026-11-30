@@ -1,13 +1,13 @@
 // /api/regalo — el regalo de la casilla dorada del Modo Antro.
-// POST ?accion=girar   El SERVIDOR sortea si este giro gana el regalo (1 de cada 100) y, solo si gana,
+// POST ?accion=girar   El SERVIDOR sortea si este giro gana el regalo (1 de cada 500) y, solo si gana,
 //                      crea el ticket (folio, fecha y hora del servidor). El cel ya no puede pedir un ticket directo.
 // GET  ?folio=         Dice si el folio es válido y si ya se entregó.
 // POST ?folio=&accion=reclamar   Lo marca como entregado. Necesita el PIN del staff (encabezado x-staff-pin).
 import type { Config, Context } from "@netlify/functions";
 import { premios, esStaff, huellaIP, excedeLimite, leerJSON, json, CORS, DAY } from "../lib/muro.mts";
 
-/* Probabilidad de ganar en cada giro. Para cambiarla, pon la variable REGALO_PROB en Netlify (por ejemplo 0.02). */
-const PROB = (() => { const p = Number(Netlify.env.get("REGALO_PROB") ?? 0.01); return p >= 0 && p <= 1 ? p : 0.01; })();
+/* Probabilidad de ganar en cada giro. Para cambiarla, pon la variable REGALO_PROB en Netlify (por ejemplo 0.002 = 1 de cada 500). */
+const PROB = (() => { const p = Number(Netlify.env.get("REGALO_PROB") ?? 0.002); return p >= 0 && p <= 1 ? p : 0.002; })();
 const TICKETS_POR_RED = 10;          // tickets máximos por red (Wi-Fi o datos) cada 12 h
 const GIROS_POR_RED_HORA = 1500;     // giros máximos por red cada hora (frena a quien gire con un programa)
 
