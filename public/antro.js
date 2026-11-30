@@ -326,7 +326,7 @@ VIEWS.foto = VIEWS.muro;
 let selfie = null;
 VIEWS.edad = () => {
   // Si ya confirmó su edad al abrir la app, no se le vuelve a preguntar
-  try { if (localStorage.getItem("pb.edad") === "1") { S.edad = true; save(); go("selfie"); return; } } catch (e) {}
+  try { if (localStorage.getItem("pb.edad") === "1") { S.edad = true; save(); entrar(); return; } } catch (e) {}
   $("#tm-tabs").hidden = true;
   app.innerHTML = `
   <div style="min-height:calc(100dvh - 140px);display:flex;flex-direction:column">
@@ -342,24 +342,25 @@ VIEWS.edad = () => {
       </div>
     </div>
   </div>`;
-  $("#si").onclick = () => { S.edad = true; save(); actx(); go("selfie"); };
+  $("#si").onclick = () => { S.edad = true; save(); actx(); entrar(); };
   $("#no").onclick = () => { app.innerHTML = `<div style="padding-top:30vh"><h1 class="h-lg">Te esperamos cuando cumplas 18.</h1></div>`; };
 };
 VIEWS.selfie = () => {
   $("#tm-tabs").hidden = true;
   app.innerHTML = `<img src="${ASSET.logo}" alt="Palma Blanca" style="height:44px;width:auto"><p class="legal-antro" style="margin-top:20px">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
-  camara({ titulo: "Tómate una selfie", sub: "Entrada al Modo Antro", nota: "Va al muro de la noche y se borra sola en 24 horas.", facing: "user", cancelTxt: "Entrar sin foto",
+  // La selfie es opcional: se abre solo si la persona la pide desde la ruleta (ya no al entrar).
+  camara({ titulo: "Tómate una selfie", sub: "El muro de la noche", nota: "Va al muro de la noche y se borra sola en 24 horas.", facing: "user", cancelTxt: "Ahora no",
     usarTxt: "Usar esta selfie",
-    onFoto: src => { entrar(); toast("Subiendo tu selfie al muro…"); publicar(src, "selfie").then(r => toast(r.ok ? "Tu selfie ya está en el muro." : "No se pudo subir tu selfie. Puedes intentarlo desde el muro.")); },
-    onCancel: () => entrar(),
-    atrasTxt: "‹ Atrás", onAtras: () => go("edad") });
+    onFoto: src => { go("ruleta"); toast("Subiendo tu selfie al muro…"); publicar(src, "selfie").then(r => toast(r.ok ? "Tu selfie ya está en el muro." : "No se pudo subir tu selfie. Puedes intentarlo desde el muro.")); },
+    onCancel: () => go("ruleta"),
+    atrasTxt: "‹ Atrás", onAtras: () => go("ruleta") });
 };
-/* Después de la selfie (o sin ella) se entra directo a la ruleta: sin nickname ni número de mesa */
+/* Se entra directo a la ruleta: sin selfie obligatoria, nickname ni número de mesa */
 function entrar() {
-  S.registrado = true; save();
-  log("registro", "", { selfie: true }); flush();
+  if (!S.registrado) { S.registrado = true; save(); log("registro", "", { selfie: false }); flush(); }
   go("ruleta");
 };
+VIEWS.entrada = () => entrar();
 VIEWS.registro = () => {
   $("#tm-tabs").hidden = true;
   app.innerHTML = `
@@ -496,8 +497,9 @@ VIEWS.ruleta = () => {
     </div>
     <button class="btn btn-gold" id="girar">GIRAR</button>
     <p class="small rl-nota" id="rlNota">${notaRuleta()}</p>
+    <button type="button" class="link-btn rl-selfie" id="rlSelfie" style="display:block;margin:10px auto 0">📸 Sube tu selfie al muro</button>
     <p class="legal-antro" style="text-align:center">Solo mayores de 18 años. Disfruta con responsabilidad.</p>`;
-  $("#girar").onclick = girar; $("#rlRueda").onclick = girar;
+  $("#girar").onclick = girar; $("#rlRueda").onclick = girar; $("#rlSelfie").onclick = () => go("selfie");
   app.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const r = (S.regalos || []).find(x => x.id === b.dataset.rg); if (r) verRegalo(r, false); });
 };
 
