@@ -171,7 +171,7 @@ function estadisticas() {
       if (!filas.length) { res.innerHTML = "<p>Todavía no hay datos en este periodo.</p>"; return; }
       res.innerHTML = `<div class="pb-tot">${filas.map(([k, n]) => `<div><span>${esc(NOMBRES[k] || (k.startsWith("certificado:") ? "Certificados · " + k.slice(12) : k))}</span><b>${n}</b></div>`).join("")}</div>
         <h3>Por día</h3><div class="pb-dias">${Object.keys(porDia).sort().reverse().map(dia => { const c = porDia[dia], t = Object.entries(c).filter(([k]) => !k.includes(":")).reduce((a, [, b]) => a + b, 0); return `<div><span>${esc(dia)}</span><span>${t} eventos · ${c.app_abrir || 0} aperturas</span></div>`; }).join("")}</div>`;
-    } catch (err) { res.textContent = API ? "Desde este link no se pueden ver. Abre palma-blanca-nfc.netlify.app/#estadisticas" : "No se pudo conectar."; }
+    } catch (err) { res.textContent = API ? "Desde este link no se pueden ver. Abre palma-blanca-nfc.vercel.app/#estadisticas" : "No se pudo conectar."; }
   };
 }
 window.addEventListener("hashchange", estadisticas); estadisticas();

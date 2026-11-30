@@ -17,3 +17,4 @@ pruebas/salida
 respaldos/*.html
 respaldos/*.backup-*.js
 respaldos/capturas/
+.vercel

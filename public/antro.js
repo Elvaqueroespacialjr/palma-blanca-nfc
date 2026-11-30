@@ -8,8 +8,8 @@ window.__antroExt = function (T) {
 "use strict";
 const { S, save, sumar, log, toast, go, VIEWS, nav, cabecera, pie, app, CONFIG, ASSET, esc, emph, rival, flush } = T;
 const $ = s => document.querySelector(s);
-/* En Netlify (o en pruebas locales) el muro está en el mismo sitio; desde el link de claude.ai se llama a Netlify. */
-const BASE = /(^|\.)palma-blanca-nfc\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : "https://palma-blanca-nfc.netlify.app";
+/* El servidor (muro y premios) está en Vercel: desde ahí es el mismo sitio; desde cualquier otro link se llama a Vercel. */
+const BASE = /(^|\.)palma-blanca-nfc\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : "https://palma-blanca-nfc.vercel.app";
 const API = BASE + "/api/fotos";
 const DAY = 864e5;
 const tm = $("#tm");

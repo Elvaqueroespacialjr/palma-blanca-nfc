@@ -1474,7 +1474,7 @@ const CONFIG = {
   mesas: 40,                 // número de mesas con sticker / QR
   minutosEntreShots: 15,     // tope: un shot de la ruleta cada X minutos por persona
   instagram: 'palma_blanca_tequila',
-  endpoint: (window.PB_API_BASE||'')+'/api/eventos'  // datos anónimos de uso (Netlify)
+  endpoint: (window.PB_API_BASE||'')+'/api/eventos'  // datos anónimos de uso (servidor en Vercel)
 };
 
 /* ===== CONTENIDO ===== */
@@ -1766,7 +1766,7 @@ if(!S.edad) go('edad'); else if(!S.registrado) go(VIEWS.selfie?'selfie':'registr
 /* ---------- BOTELLAS PREMIADAS (verificadas en el servidor) ---------- */
 /* El NFC de una botella premiada abre la app con ?premio=PB-BL-0001-ABCD. El servidor revisa
    la firma del código (no se pueden inventar) y si ya se canjeó. El staff lo canjea con su PIN. */
-const PB_API=(/(^|\.)palma-blanca-nfc\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?"":"https://palma-blanca-nfc.netlify.app");
+const PB_API=(/(^|\.)palma-blanca-nfc\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?"":"https://palma-blanca-nfc.vercel.app"); /* el servidor (muro, premios, estadísticas) está en Vercel */
 window.PB_API_BASE=PB_API;
 const PRIZE_TYPES={BL:{n:"Barra libre gratis",d:"Barra libre gratis en el próximo evento de Palma Blanca.",ic:"BL"},
   CV:{n:"Cover gratis",d:"Tu entrada gratis al próximo evento de Palma Blanca.",ic:"$0"},

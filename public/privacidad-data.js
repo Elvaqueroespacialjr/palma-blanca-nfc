@@ -41,7 +41,7 @@ window.PRIVACIDAD = {
         "No vendemos tus datos ni los usamos para publicidad de terceros."
       ] },
     { t: "Con quién se comparten",
-      p: ["Los datos se guardan en los servidores de nuestro proveedor de hosting (Netlify, que puede almacenarlos fuera de México), que actúa solo por nuestra cuenta. No los transferimos a terceros, salvo cuando una autoridad lo pida conforme a la ley."] },
+      p: ["Los datos se guardan en los servidores de nuestros proveedores de hosting (Vercel y Upstash, que pueden almacenarlos fuera de México), que actúan solo por nuestra cuenta. No los transferimos a terceros, salvo cuando una autoridad lo pida conforme a la ley."] },
     { t: "Almacenamiento en tu navegador",
       p: ["La app usa el almacenamiento local de tu navegador (no cookies de publicidad) para recordar tus preferencias y tu identificador anónimo. Puedes borrarlo en cualquier momento desde los ajustes de tu navegador."] },
     { t: "Tus derechos (ARCO) y cómo retirar tu consentimiento",
