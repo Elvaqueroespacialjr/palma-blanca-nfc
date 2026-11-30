@@ -110,3 +110,6 @@
 /* La pantalla de resultado tapa la barra de arriba: pantalla limpia con su propio logo */
 #tm .ov.rl-res{z-index:99}
 #tm .conf2,#tm .oro-flash{z-index:100}
+
+/* Ligas legales y de staff: área de toque más grande (dedos en el antro) */
+#tm .legal-antro .link-btn,#tm .staff-link{padding:10px 2px!important;min-height:40px}

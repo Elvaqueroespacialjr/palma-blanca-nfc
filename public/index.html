@@ -49,6 +49,13 @@ h2{font-family:var(--f-brand);font-weight:400;font-size:28px;margin:0;letter-spa
 .door span{display:block;color:var(--bone-dim);font-size:13.5px;min-width:0}
 .door .arr{color:var(--kraft);font-size:22px}
 .dotd{border-top:1px dashed var(--line);margin-top:4px;padding-top:6px;color:var(--kraft)!important;font-size:13px!important}
+/* Inicio compacto: los 4 botones se ven sin bajar, también en celulares chicos */
+.hero{padding-block:6px 0;gap:6px}
+.hero .logo{width:min(44vw,180px)}
+.doors{gap:10px;margin-top:2px}
+.door{padding:12px 14px}
+@media (max-height:740px){.quote{display:none}}
+@media (max-height:620px){.hero .logo{width:min(34vw,130px)}.door{padding:10px 12px;gap:12px}.door .ic{width:44px;height:44px}.door{grid-template-columns:44px 1fr auto}}
 
 /* Drinks */
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -389,7 +396,6 @@ body.dk{background:#f8f2e7}
 @keyframes lpfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ---------- INTRO ---------- */
-#lp #intro{justify-content:center;align-items:center;text-align:center;padding:28px;gap:6px}
 #lp .kicker{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);font-weight:700}
 #lp .logo{font-family:'Anton',sans-serif;font-size:clamp(64px,22vw,130px);line-height:.82;text-transform:uppercase;letter-spacing:-.02em;width:auto;display:block}
 #lp .logo span{display:block;color:var(--accent)}
@@ -426,7 +432,7 @@ body.dk{background:#f8f2e7}
   display:flex;align-items:center;gap:9px;animation:lppop .2s ease
 }
 @keyframes lppop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
-#lp .chip b{font-size:18px;color:var(--accent);cursor:pointer;line-height:1}
+#lp .chip b{font-size:18px;color:var(--accent);cursor:pointer;line-height:1;display:inline-grid;place-items:center;min-width:36px;min-height:36px;margin:-10px -12px -10px -6px}
 #lp .empty{color:var(--muted);font-size:15px;margin:auto;text-align:center}
 #lp #players .btn{margin-top:16px;align-self:center}
 
@@ -484,7 +490,7 @@ body.dk{background:#f8f2e7}
 #lp .lp-acts-row .btn{font-size:16px;padding:12px 8px}
 #lp .lp-acts-row .btn:disabled{opacity:.35}
 #lp #game .hint{display:none}
-#lp .lp-link{background:none;border:0;color:var(--muted);font:500 14px 'Outfit',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+#lp .lp-link{background:none;border:0;color:var(--muted);font:500 14px 'Outfit',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 6px;min-height:40px}
 #lp .lp-preview{position:fixed;inset:0;z-index:40;background:rgba(5,10,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));text-align:center}
 #lp .lp-preview img{max-height:66dvh;max-width:100%;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);-webkit-touch-callout:default;user-select:auto}
 #lp .lp-preview p{font-size:14px;color:var(--muted);max-width:32ch}
@@ -747,23 +753,9 @@ body.dk{background:#f8f2e7}
   <div id="lp"><div id="lp-app">
   <div class="lp-bar"><button type="button" id="lpHome" data-go="">‹ Inicio</button></div>
 
-  <!-- INTRO -->
-  <section id="intro" class="screen active">
-    <img class="lp-marca" id="lpLogo" alt="Palma Blanca">
-    <div class="kicker">+18 · Juego para tomar</div>
-    <h1 class="logo">La<span>Peda</span></h1>
-    <p class="tag">Hecho para la fiesta. Agrega a tus amigos, elige un modo y deja que las cartas decidan tu suerte.</p>
-    <div class="btn-row">
-      <button class="btn" data-lp="go('players')">Empezar</button>
-    </div>
-    <p class="warn">Bebe con responsabilidad · No manejes</p>
-    <button type="button" class="lp-link" data-privacidad style="margin-top:6px">Aviso de privacidad</button>
-    <button type="button" class="lp-link" data-terminos>Términos y condiciones</button>
-  </section>
-
   <!-- PLAYERS -->
-  <section id="players" class="screen">
-    <div class="kicker">Paso 1</div>
+  <section id="players" class="screen active">
+    <div class="kicker">La Peda · +18 · Paso 1</div>
     <h2 class="h">¿Quién<br>juega?</h2>
     <p class="sub">Agrega mínimo 2 jugadores.</p>
     <div class="addbar">
@@ -773,6 +765,8 @@ body.dk{background:#f8f2e7}
     <div id="chips" class="chips"><p class="empty">Aún no hay nadie 🫠</p></div>
     <p class="lp-aviso" id="lpAviso" hidden></p>
     <button class="btn" id="toModes" data-lp="go('modes')" style="opacity:.4;pointer-events:none">Elegir modo</button>
+    <p class="warn" style="text-align:center">Bebe con responsabilidad · No manejes</p>
+    <p style="text-align:center"><button type="button" class="lp-link" data-privacidad>Aviso de privacidad</button> · <button type="button" class="lp-link" data-terminos>Términos</button></p>
   </section>
 
   <!-- MODES -->
@@ -1577,7 +1571,7 @@ function toast(m){const t=$('#tm-toast');t.textContent=m;t.style.display='block'
 function rival(){const own=parseInt(S.mesa,10);let r;do{r=1+Math.floor(Math.random()*CONFIG.mesas)}while(r===own&&CONFIG.mesas>1);return r}
 function mesaTxt(){return S.mesa?'Mesa '+esc(S.mesa):'Barra'}
 function cabecera(){return `<div class="top"><img src="${ASSET.logo}" alt="Palma Blanca"><div style="display:flex;gap:8px"><span class="tag gold">${S.puntos} pts</span></div></div>`}
-function pie(){return `<div class="pie-legal"><b>EVITE EL EXCESO</b><br>Si tomas, no manejes. Pide tu agua en la barra.<br><span class="by"><button type="button" class="legal-link" data-privacidad style="color:inherit">Aviso de privacidad</button> · <button type="button" class="legal-link" data-terminos style="color:inherit">Términos</button><br>Hecho por <img src="${ASSET.astertap}" alt=""> AsterTap</span></div>`}
+function pie(){return `<div class="pie-legal"><b>EVITE EL EXCESO</b><br>Si tomas, no manejes. Pide tu agua en la barra.<br><span class="by"><button type="button" class="legal-link" data-privacidad style="color:inherit">Aviso de privacidad</button> · <button type="button" class="legal-link" data-terminos style="color:inherit">Términos</button></span><span class="by" style="display:flex;justify-content:center;align-items:center;gap:6px">Hecho por <img src="${ASSET.astertap}" alt=""> AsterTap</span></div>`}
 function nav(on){const t=$('#tm-tabs');t.hidden=false;t.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===on))}
 $('#tm-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)});
 function sumar(p,motivo){S.puntos+=p;save();toast('+'+p+' pts · '+motivo)}
@@ -1593,7 +1587,7 @@ VIEWS.inicio=()=>{
   <p style="margin-top:12px;font-size:15px;color:var(--muted);line-height:1.5">Saca retos, gira la ruleta y sube tus fotos al muro.${S.sobrio?' Modo sin alcohol activado.':''}</p>
   <button class="btn btn-gold" style="margin-top:20px" id="saca">Saca un reto</button>
   <div class="menu" style="margin-top:22px">
-    <a href="#" data-go="ruleta"><span class="n">01</span><span class="t">La ruleta<span class="d">Gira y haz lo que salga. Con casilla dorada.</span></span><span class="go">→</span></a>
+    <a href="#" data-go="ruleta"><span class="n">01</span><span class="t">La ruleta<span class="d">8 retos nuevos en cada giro. Haz lo que salga.</span></span><span class="go">→</span></a>
     <a href="#" data-go="mesas"><span class="n">02</span><span class="t">Mesa vs mesa<span class="d">Te toca una mesa al azar y un reto con ella.</span></span><span class="go">→</span></a>
     <a href="#" data-go="muro"><span class="n">03</span><span class="t">El muro<span class="d">Las fotos de la noche. Se borran solas en 24 h.</span></span><span class="go">→</span></a>
     <a href="#" data-go="trivia"><span class="n">04</span><span class="t">Trivia tequilera<span class="d">8 preguntas. Sin alcohol, con puntos.</span></span><span class="go">→</span></a>
@@ -1759,7 +1753,7 @@ if(window.__antroExt){try{window.__antroExt({S,save,sumar,log,toast,go,VIEWS,nav
 
 /* ===== ARRANQUE ===== */
 flush();
-if(!S.edad) go('edad'); else if(!S.registrado) go(VIEWS.selfie?'selfie':'registro'); else go(VIEWS.muro?'ruleta':'inicio');
+if(!S.edad) go('edad'); else if(!S.registrado) go(VIEWS.entrada?'entrada':'registro'); else go(VIEWS.muro?'ruleta':'inicio');
 
 }
 
@@ -1996,7 +1990,7 @@ function guardarJugadores() { LS.set('lp_jugadores', JSON.stringify(players)); }
 function go(id) {
   document.querySelectorAll('#lp .screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if (id === 'intro' || id === 'players' || id === 'modes') setTheme(BASE_THEME);
+  if (id === 'players' || id === 'modes') setTheme(BASE_THEME);
   if (id === 'modes') pintarOpciones();
 }
 function setTheme(t) {
@@ -2295,7 +2289,7 @@ function lpToast(m) { let el = document.getElementById('lpToast'); if (!el) { el
   const s = document.getElementById('optSobrio'), q = document.getElementById('optEquipos');
   if (s) s.addEventListener('change', () => toggleSobrio(s.checked));
   if (q) q.addEventListener('change', () => toggleEquipos(q.checked));
-  const lg = document.getElementById('lpLogo'); if (lg && window.__pbLogo) lg.src = window.__pbLogo; else if (lg) lg.remove();
+
 })();
 
 renderChips();
@@ -2373,6 +2367,8 @@ body.dk{background:linear-gradient(180deg,#fde9e5 0%,#f8f2e7 60%) fixed}
 .dk-chispa{position:fixed;z-index:30;pointer-events:none;font-style:normal;line-height:1;animation:dkchispa 1.25s ease-out forwards}
 @keyframes dkchispa{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1) rotate(var(--r));opacity:0}}
 @media (max-height:700px){#v-drinks .dk-stage{height:min(58dvh,600px)}}
+@media (max-height:620px){#v-drinks .dk-stage{height:50dvh;min-height:260px}} /* iPhone SE: que «Girar» se vea sin bajar */
+@media (max-height:700px){#v-antro #tm .rl-wrap{width:min(360px,88vw,42dvh);margin:14px auto 14px}} /* Modo Antro: que la barra de abajo no tape «Girar» */
 @media (prefers-reduced-motion:reduce){#v-drinks .dk-brillos,.dk-chispa{display:none}#v-drinks .dk-card.pop,#v-drinks .dk-badge,#v-drinks .dk-acts{animation:none}}
 .jgs-conf{position:fixed;z-index:30;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:conf 1.1s cubic-bezier(.15,.7,.3,1) forwards}
 @media (prefers-reduced-motion:reduce){#jg .jgs-item{transition:none}.jgs-conf{animation:none;display:none}}

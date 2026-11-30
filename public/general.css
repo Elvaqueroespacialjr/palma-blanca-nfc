@@ -1,5 +1,5 @@
 /* Palma Blanca NFC · aviso +18, aviso de privacidad y estadísticas */
-.legal-link{background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
+.legal-link{background:none;border:0;padding:10px 2px;min-height:40px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
 .pb-modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;overflow-y:auto;background:rgba(8,14,30,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .pb-modal-c{position:relative;width:min(100%,440px);background:#f8f2e7;color:#0f1d3a;border-radius:22px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:"DM Sans",system-ui,sans-serif;animation:rise .4s cubic-bezier(.2,.9,.3,1.15)}
 .pb-modal-c h2{margin:0 0 6px;font-family:"Rye",Georgia,serif;font-weight:400;font-size:clamp(24px,7vw,30px);line-height:1.1;padding-right:34px}

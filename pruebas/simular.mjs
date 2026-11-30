@@ -287,9 +287,10 @@ async function sesion(browser, s, estadoPrevio, ctxDatos) {
       if (await sinFoto.first().isVisible().catch(() => false)) { await espera(); await hacer("entrar sin foto", () => tocar(sinFoto)); }
       const okRuleta = await hacer("llegar a la ruleta", () => visible("#tm #girar", 8000));
       R.embudo.antro_ruleta = okRuleta;
-      const AD = await page.evaluate(() => window.ANTRO_DATA).catch(() => null);
+      const AD = await page.evaluate(() => window.RULETA).catch(() => null);
       const titulos = {};
-      if (AD) { for (const c of AD.casillas) { titulos[c.titulo] = c.id; if (c.sinAlcohol?.titulo) titulos[c.sinAlcohol.titulo] = c.id; } if (AD.ronda) titulos[AD.ronda.titulo] = "regalo"; if (AD.ronda?.sinAlcohol?.titulo) titulos[AD.ronda.sinAlcohol.titulo] = "regalo"; }
+      if (AD) { for (const c of AD.opciones) titulos[c.texto.toLocaleUpperCase("es-MX")] = c.texto; if (AD.premio) { titulos[AD.premio.titulo] = "regalo"; if (AD.premio.sinAlcohol) titulos[AD.premio.sinAlcohol.titulo] = "regalo"; } }
+      let ruletaAntes = null;
       const muchas = prob(r, 0.1); if (muchas) R.rarezas.push("giró muchas veces seguidas");
       const giros = okRuleta ? (muchas ? entre(r, 12, 25) : entre(r, 1, 6)) : 0;
       for (let i = 0; i < giros; i++) {
@@ -298,15 +299,15 @@ async function sesion(browser, s, estadoPrevio, ctxDatos) {
         const frio = !estado.sobrio && estado.ultimoShot && (Date.now() - estado.ultimoShot) < (AD?.minutosEntreShots ?? 15) * 60000;
         const ok = await hacer("girar ruleta", async () => {
           const t = Date.now(); await tocar("#tm #girar", { doble: prob(r, 0.08) });
-          await page.waitForSelector("#tm .ov .big", { timeout: TIMEOUT_ACCION });
-          const big = (await page.textContent("#tm .ov .big")).trim();
-          R.ruleta.push({ id: titulos[big] || big, frio: !!frio, sobrio: !!estado.sobrio, ms: Date.now() - t });
+          await page.waitForSelector("#tm .rl-res-txt", { timeout: TIMEOUT_ACCION });
+          const big = (await page.textContent("#tm .rl-res-txt")).trim();
+          const id = titulos[big] || big;
+          R.ruleta.push({ id, antes: ruletaAntes, frio: !!frio, sobrio: !!estado.sobrio, ms: Date.now() - t });
+          if (id !== "regalo") ruletaAntes = id;
         });
         if (!ok) break;
         await hacer("responder casilla", async () => {
-          const acc = page.locator("#tm .ov #acc"); if (await acc.count()) await acc.waitFor({ state: "visible", timeout: 9000 });
-          const esFoto = await page.locator('#tm .ov [data-r="ok"]', { hasText: "Tomar foto" }).count();
-          const b = !esFoto && prob(r, 0.7) ? '[data-r="ok"]' : '[data-r="paso"]';
+          const b = prob(r, 0.7) ? '[data-r="ok"]' : prob(r, 0.5) ? '[data-r="shot"]' : '[data-g="x"]';
           if (await page.locator("#tm .ov " + b).count()) await tocar("#tm .ov " + b);
           else await tocar(page.locator("#tm .ov button").first());
           await dormir(500);

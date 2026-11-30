@@ -1,4 +1,4 @@
-// Prueba de los juegos nuevos (El Rey, ¿Quién soy?, El Impostor), Blind Date y el resto de la app.
+// Prueba de los juegos (El Rey, ¿Quién soy?, El Impostor), que ya no estén los modos de citas, y el resto de la app.
 // Uso: node respaldos/probar-juegos.mjs   (con el servidor de prueba en http://localhost:8888)
 import { chromium } from "../pruebas/node_modules/playwright/index.mjs";
 import { mkdirSync } from "node:fs";
@@ -140,23 +140,11 @@ async function probar(t) {
   await page.waitForSelector("#jgStage .jn-res", { timeout: 5000 }).catch(() => ok(false, `${t.n} · Impostor: al salir no salió el resumen`));
   await foto("impostor-9-resumen");
 
-  /* ---------- 4. BLIND DATE con cartas nuevas ---------- */
+  /* ---------- 4. Los modos de citas ya no existen ---------- */
   await page.goto(BASE + "/#peda"); await page.waitForTimeout(600);
-  const nuevas = await page.evaluate(() => { const d = window.BLINDDATE_DATA; return d.niveles.flatMap(n => n.cartas).filter(c => /Tómense de la mano|Cambia de pareja|Verdad o reto|Los chicos toman/.test(c)).length; });
-  ok(nuevas === 4, `${t.n} · Blind Date: no están las cartas nuevas`);
   await page.evaluate(() => { go("modes"); }); await page.waitForTimeout(300);
-  await page.locator("#lp .m-bd").tap(); await page.waitForTimeout(400);
-  await page.fill("#bdElla", "Sofi"); await page.fill("#bdEl", "Leo"); await page.locator('[data-bd="agregar"]').tap(); await page.locator("#bdStart").tap();
-  let vista = false;
-  for (let i = 0; i < 200 && !vista; i++) {
-    const txt = await page.locator("#bdCard .bd-txt").textContent().catch(() => "");
-    if (/Tómense de la mano|amor|30 segundos/.test(txt)) { vista = true; await foto("blinddate-carta-nueva"); break; }
-    const sig = page.locator('#bdActs [data-bd="sig"]').first();
-    if (!(await sig.count())) { const o = page.locator("#bdActs button").first(); if (!(await o.count())) break; await o.tap().catch(() => {}); await page.waitForTimeout(3500); continue; }
-    await sig.tap().catch(() => {}); await page.waitForTimeout(150);
-  }
-  ok(vista, `${t.n} · Blind Date: no salió ninguna carta nueva`);
-  await desborde("Blind Date");
+  ok(!(await page.locator("#lp .m-bd, #lp .m-bd2, .bd-intro").count()), `${t.n} · La Peda: siguen los modos de citas`);
+  await desborde("La Peda modos");
 
   /* ---------- 5. Lo demás sigue igual ---------- */
   await page.goto(BASE + "/#quien"); await page.waitForTimeout(800); await tap("#jgMenuBtn"); await page.locator("#jgMenu [data-gi]", { hasText: "La Bomba" }).tap();

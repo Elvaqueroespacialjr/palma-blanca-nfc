@@ -12,8 +12,8 @@ const { meta, resultados: S } = JSON.parse(readFileSync(join(SALIDA, "resultados
 const html = readFileSync(join(PUB, "index.html"), "utf8");
 const DRINKS = [...html.matchAll(/^ \{n:"([^"]+)",a:/gm)].map(m => m[1]);
 const QUIZ = vm.runInNewContext(html.match(/const QUIZ=(\[[\s\S]*?\n\]);/)[1]);
-const sb = { window: {} }; vm.runInNewContext(readFileSync(join(PUB, "antro-data.js"), "utf8"), sb);
-const AD = sb.window.ANTRO_DATA;
+const sb = { window: {} }; vm.runInNewContext(readFileSync(join(PUB, "data", "ruleta.js"), "utf8"), sb);
+const AD = sb.window.RULETA;
 const sbj = { window: {} }; vm.runInNewContext(readFileSync(join(PUB, "juegos-data.js"), "utf8"), sbj);
 const JUEGOS = (Object.values(sbj.window).find(v => v && Array.isArray(v.juegos)) || {}).juegos?.map(j => j.nombre) || [];
 
@@ -46,16 +46,34 @@ const slotObs = {}, slotEsp = Object.fromEntries(DRINKS.map(d => [d, 0]));
 S.forEach(s => s.slot.forEach(g => { add(slotObs, g.resultado); const pool = DRINKS.filter(d => d !== g.antes); pool.forEach(d => slotEsp[d] += 1 / pool.length); }));
 const slotRepetidos = S.flatMap(s => s.slot).filter(g => g.antes === g.resultado).length;
 
-/* ---------- 2. Ruleta del Modo Antro (con pesos y la regla de 15 min sin shots) ---------- */
-const tit2id = {}; AD.casillas.forEach(c => { tit2id[c.titulo] ??= c.id; }); const canon = c => tit2id[c.titulo];
+/* ---------- 2. Ruleta del Modo Antro (8 al azar por giro, mínimos por categoría, sin repetir la anterior,
+   y la regla de 15 min sin shots). Lo esperado se calcula repitiendo la misma regla de la app muchas veces. ---------- */
+const OPC = AD.opciones.map(o => ({ ...o, cat: o.categoria === "otras mesas" ? "otras mesas" : "shots", alcohol: o.alcohol !== false }));
+const pesoR = o => o.peso == null ? 1 : Math.max(0, Number(o.peso) || 0);
+function alAzarR(pool, k) { const res = [], p = pool.slice(); while (res.length < k && p.length) { const tot = p.reduce((t, o) => t + pesoR(o), 0); let r = Math.random() * tot, i = 0; for (; i < p.length - 1; i++) { r -= pesoR(p[i]); if (r < 0) break; } res.push(p.splice(i, 1)[0]); } return res; }
+function esperadoRuleta(antes, frio) {
+  const out = {}, N = 4000;
+  for (let n = 0; n < N; n++) {
+    let pool = OPC.filter(o => pesoR(o) > 0 && o.texto !== antes); const sel = [];
+    const sacar = (f, k) => { if (k <= 0) return; alAzarR(pool.filter(f), k).forEach(o => { sel.push(o); pool = pool.filter(x => x !== o); }); };
+    if (frio) sacar(o => !o.alcohol, 2);
+    Object.entries(AD.minimos || {}).forEach(([c, k]) => sacar(o => o.cat === c, k - sel.filter(o => o.cat === c).length));
+    sacar(() => true, (AD.espacios || 8) - sel.length);
+    let cand = sel.filter(o => !frio || !o.alcohol); if (!cand.length) cand = sel;
+    cand.forEach(o => add(out, o.texto, 1 / cand.length / N));
+  }
+  return out;
+}
+const cacheEsp = {};
 const ruletaObs = {}, ruletaEsp = {};
-const pRegalo = Number(AD.ronda?.probabilidad || 0);
+const pRegalo = 0.002;
 S.forEach(s => s.ruleta.forEach(g => {
-  const cas = AD.casillas.find(c => c.id === g.id), id = cas ? canon(cas) : g.id; add(ruletaObs, id);  // casillas repetidas cuentan juntas
-  const pool = AD.casillas.filter(c => !(g.frio && c.alcohol)); const W = pool.reduce((t, c) => t + (c.peso ?? 1), 0);
-  pool.forEach(c => add(ruletaEsp, canon(c), (1 - pRegalo) * (c.peso ?? 1) / W)); add(ruletaEsp, "regalo", pRegalo);
+  if (g.id === "regalo") { add(ruletaObs, "regalo"); add(ruletaEsp, "regalo", pRegalo); return; }
+  add(ruletaObs, g.id);
+  const k = (g.antes || "") + "|" + !!(g.frio || g.sobrio); cacheEsp[k] ??= esperadoRuleta(g.antes, g.frio || g.sobrio);
+  Object.entries(cacheEsp[k]).forEach(([t, v]) => add(ruletaEsp, t, v * (1 - pRegalo))); add(ruletaEsp, "regalo", pRegalo);
 }));
-const tituloDe = id => id === "regalo" ? "Regalo (casilla dorada)" : (AD.casillas.find(c => c.id === id)?.titulo || id);
+const tituloDe = id => id === "regalo" ? "SHOT GRATIS" : id;
 
 /* ---------- 3. Quiz: distribución esperada si se contesta al azar ---------- */
 const quizEsp1 = {};
