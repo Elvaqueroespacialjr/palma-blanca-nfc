@@ -1,0 +1,22 @@
+import { chromium } from "../pruebas/node_modules/playwright/index.mjs";
+const URL0 = process.env.URL0 || "https://elvaqueroespacialjr.github.io/palma-blanca-nfc/";
+const CAP = process.argv[2];
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const p = await ctx.newPage(); const err = [], fallos = [];
+p.on("pageerror", e => err.push(e.message)); p.on("console", m => { if (m.type() === "error" && !/vibrate/.test(m.text())) err.push(m.text()); });
+p.on("response", r => { if (r.status() >= 400) fallos.push(r.status() + " " + r.url()); });
+await p.goto(URL0, { waitUntil: "load" }); await p.waitForTimeout(2500);
+const r = {};
+r.letrero = await p.evaluate(() => !!document.querySelector("#nl-badge-frame, script[data-nf-variant]"));
+r.edad = await p.locator(".pb-edad-ov .pb-ok").isVisible(); if (r.edad) await p.locator(".pb-edad-ov .pb-ok").tap();
+await p.screenshot({ path: CAP + "/inicio.png" });
+r.sw = await p.evaluate(async () => { const g = await navigator.serviceWorker.getRegistration(); return g ? g.scope : "no"; });
+for (const s of ["drinks", "peda", "antro", "quien"]) { await p.evaluate(h => location.hash = h, s); await p.waitForTimeout(1500); }
+r.recetas = await p.evaluate(async () => { location.hash = "drinks"; await new Promise(x => setTimeout(x, 800)); const im = [...document.querySelectorAll("#v-drinks img")]; im.forEach(i => i.loading = "eager"); await new Promise(x => setTimeout(x, 1500)); return document.querySelector("#catCount").textContent + " · fotos " + im.filter(i => i.naturalWidth).length + "/" + im.length; });
+await p.screenshot({ path: CAP + "/drinks.png" });
+await p.goto(URL0 + "?premio=PB-BL-0999-ZZZZ"); await p.waitForTimeout(2500);
+r.premio_falso = (await p.locator("#prize").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 80);
+r.manifest = await p.evaluate(async () => { const m = await fetch(document.querySelector('link[rel=manifest]').href).then(x => x.json()); return m.start_url + " " + m.icons[0].src; });
+r.errores = err; r.archivos_que_fallaron = fallos;
+console.log(JSON.stringify(r, null, 1)); await b.close();
