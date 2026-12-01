@@ -214,7 +214,7 @@ function unPaso(desdeHistorial) {
     const qz = $q(".qz:not([hidden])"); if (qz) { const x = qz.querySelector("[data-qx]"); if (x) { x.click(); return true; } }
     if ($q(".sheet.on")) { $q("#sClose").click(); return true; }
     const s = navSec();
-    if (s === "peda") { const a = $q("#lp .screen.active"); if (a && a.id !== "intro" && typeof window.lpAtras === "function") { window.lpAtras(); return true; } }
+    if (s === "peda") { const a = $q("#lp .screen.active"); if (a && a.id !== "intro" && a.id !== "players" && typeof window.lpAtras === "function") { window.lpAtras(); return true; } }
     if (s === "quien") { const b = $q("#jgBack"); if (b && !b.hasAttribute("data-go")) { b.click(); return true; } }
     if (s === "antro") { const b = [...document.querySelectorAll(".atras-antro")].find(e => e.offsetParent); if (b) { b.click(); return true; } }
     if (desdeHistorial) return false;
